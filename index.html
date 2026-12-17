@@ -16,14 +16,6 @@ button:active{transform:translateY(1px)}
 #panel603 input{font:16px system-ui;padding:9px;border:2px solid #76eac5;border-radius:6px;width:64%;background:#f3fffd;color:#122732}
 #start{width:100%;margin:12px 0;font-size:18px}
 #summary603{line-height:1.7;font-weight:bold;color:#ffdd99}
-#board603{text-align:left;font-size:14px}
-#state603{font-size:12px;color:#b9d7df;margin:6px 0}
-#sync603{padding:5px 10px;font-size:12px}
-#board603 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
-#board603 :is(td,th){padding:5px 3px;border-bottom:1px solid #ffffff18;overflow-wrap:anywhere}
-#board603 th{position:sticky;top:0;background:#183c50;color:#a5cdd9}
-#board603 :is(td,th):nth-child(n+3){text-align:right;white-space:nowrap}
-#board603 .mine{color:#75f1c7;background:#164649}
 @media(max-width:650px){#cover{position:fixed;z-index:20}#trip{flex-wrap:wrap}}
 #desktop604 button{background:#0b2739ef;padding:6px 8px;font-weight:600}
 #desktop604 kbd{display:inline-block;font:bold 14px system-ui;background:#e1f8fa;color:#153345;padding:1px 5px;border-radius:4px;box-shadow:0 2px #81a9b8}
@@ -50,7 +42,6 @@ button:active{transform:translateY(1px)}
  #panel603{padding:12px 18px;margin:auto}
  #panel603 h2{font-size:18px;margin:3px 0}
  #start{padding:7px;margin:6px 0}
- #board603>div:last-child{max-height:28dvh!important}
  #pad604{display:flex;position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));justify-content:space-between;align-items:end;pointer-events:none;--unit:min(18vh,9.4vw,84px)}
  #pad604 button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box;position:relative;background:#092539df;border:2px solid #d5f3ffad;border-radius:50%;padding:0;width:var(--unit);height:var(--unit);font:bold clamp(12px,2vw,18px) system-ui;box-shadow:0 3px 9px #06132077,inset 0 -4px #0002}
  #pad604 button:active{transform:none}
@@ -61,7 +52,10 @@ button:active{transform:translateY(1px)}
  #pad604 #rev604{border-color:#ffcc90;color:#ffdcac}
  #pad604 button.held{filter:brightness(1.4);box-shadow:0 0 0 4px #fff9,inset 0 4px 6px #0005}
 @media(orientation:portrait){#pad604{--unit:min(16vw,74px)}#pad604 div{gap:2vw}#stage604 #pad604 button{font-size:14px}}
-</style><style></style><main><div id="turns"><span id="nav549"></span><small>A 左轉 · D 右轉 · R 倒車時可按 A／D 轉向</small></div><section id="trip"><strong id="distance"></strong><div id="track"><div id="fill"></div></div><span id="goal"></span><span id="record"></span><button id="pause" disabled>暫停</button></section><div id="stage604" style="position:relative"><canvas id="road" width="960" height="600" tabindex="0"></canvas><div id="cover"><div id="panel603">
+</style><style>
+#cover:has(#credit606:not([hidden])) :is(#mode614,#hint604){display:none!important}
+#cover:has(#credit606:not([hidden])) #summary603{line-height:2;font-variant-numeric:tabular-nums}
+</style><main><div id="turns"><span id="nav549"></span><small>A 左轉 · D 右轉 · R 倒車時可按 A／D 轉向</small></div><section id="trip"><strong id="distance"></strong><div id="track"><div id="fill"></div></div><span id="goal"></span><span id="record"></span><button id="pause" disabled>暫停</button></section><div id="stage604" style="position:relative"><canvas id="road" width="960" height="600" tabindex="0"></canvas><div id="cover"><div id="panel603">
 <small style="color:#75f1c7;letter-spacing:3px">RIDE IN PEACE　/　通勤挑戰</small>
 <h2 id="title603">今天能準時打卡嗎？</h2><div id="mode614" role="group" aria-label="操作模式">
 <button type="button" data-mode="auto">自動偵測</button>
@@ -71,11 +65,7 @@ button:active{transform:translateY(1px)}
 <div id="summary603"></div>
 <div id="entry603"><label for="name603">騎士暱稱</label> <input id="name603" maxlength="10" autocomplete="off" placeholder="請輸入名字，可用中文" required></div>
 <button id="start">開始騎乘 →</button>
-<div id="board603">
-<div style="display:flex;align-items:center;justify-content:space-between"><strong>通勤排行榜</strong><button id="sync603">更新排名</button></div>
-<div id="state603" role="status"></div>
-<div style="max-height:165px;overflow:auto"><table><thead><tr><th>名次</th><th>騎士</th><th>剩餘時間</th><th>罰款 NT$</th><th>事故次數</th></tr></thead><tbody id="rows603"></tbody></table></div>
-</div><footer hidden id="credit606" style="margin-top:12px;color:#b3d8de;font-size:14px">作者:馬頭方丈 ckshchen</footer></div>
+<footer hidden id="credit606" style="margin-top:12px;color:#b3d8de;font-size:14px">作者:馬頭方丈 ckshchen</footer></div>
 </div><div id="pad604"><button id="stick604" aria-label="左右轉向">◀<i></i>▶</button><div><button id="beep604">喇叭</button><button id="rev604">倒車</button><button id="gas604">油門</button></div></div><div id="desktop604" style="position:absolute;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-between"><div><button data-key="a"><kbd>A</kbd> 左轉</button> <button data-key="d"><kbd>D</kbd> 右轉</button></div><div><button data-key="r"><kbd>R</kbd> 倒車</button> <button id="horn"><kbd>空白</kbd> 喇叭</button> <button data-key="s"><kbd>S</kbd> 煞車</button> <button data-key="w"><kbd>W</kbd> 油門</button></div></div></div><div id="tests" style="display:flex;flex-wrap:wrap;gap:5px;padding:8px;justify-content:center"></div><div id="info" style="text-align:center">WASD／方向鍵｜空白鍵喇叭｜R 後退｜P 暫停</div></main><script>
 const $=s=>document.getElementById(s),c=$('road');let g=c.getContext('2d');const R=Math.random,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),pick=a=>a[Math.floor(R()*a.length)],colors=['#30343a','#f3f3ee','#be3541','#3577b9','#aab8c2','#e7b72b','#51876a','#dd803a','#9464a7','#79bdcb'],brands=['8-TWELVE','全冢','山上巧福','麥富榮','啃的雞','華南銀行','合比當邦銀行','M05 BURGER'],signs=['#258652','#2886b6','#db8438','#bd2937','#bd3038','#ac303b','#3086af','#d7152b'],models=['Altis','RAV4','Corolla Cross','Wish','Camry','C-Class','E-Class','Cayenne','CR-V','CX-5','台北市公車','機車'];
 let x=7.5,z=0,v=0,t=0,cam=0,steer=0,run=false,dead=false,keys={},cars=[],park=[],bikes=[],trees=[],people=[],metros=[],blocks=new Map(),doorBlocks=new Set(),checked=new Set(),rage=null,attack=null,count=0,npc=0,grace=2,last=0,spawn=0;
@@ -1942,7 +1932,7 @@ function tone605(a,b,d,volume=.055){
  s.connect(k).connect(c.destination);s.start();s.stop(n+d)
 }
 function engage605(q,o){
- Object.assign(o,{mode:'',waiting533:false,queue555:null,cross:false,d:1,yaw:0,turnJ:null,right:null,queueTarget:null,brake546:false,s:0,clearAt:null});
+ Object.assign(o,{route621:null,mode:'',waiting533:false,queue555:null,cross:false,d:1,yaw:0,turnJ:null,right:null,queueTarget:null,brake546:false,s:0,clearAt:null});
  q.o=o;q.foot=false;q.next=0;q.speed=7;q.stuck=0
 }
 function enforce593(name,fee,b,msg='',foot=false){
@@ -2290,42 +2280,10 @@ function mobile604(){
  keys.mobileGas=!keys.mobileReverse&&$('gas604').classList.contains('held')
 }
 
-let rider603='',score603=null,revision603=0,local603=[];
-const online603=false;
+let rider603='';
 function time603(ms){
  const n=Math.floor(Math.abs(ms)/10);
  return (ms<0?'−':'')+Math.floor(n/6000)+':'+String(Math.floor(n/100)%60).padStart(2,'0')+'.'+String(n%100).padStart(2,'0')
-}
-async function board603(entry=null){
- const rev=++revision603,state=$('state603');
- state.textContent=entry?'正在登錄成績…':'讀取中…';
- let rows,desc;
- if(online603){
- try{
- const res=await fetch('/.netlify/functions/scores',entry?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(entry),signal:AbortSignal.timeout(12000)}:{cache:'no-store',signal:AbortSignal.timeout(12000)});
- if(!res.ok)throw Error();
- rows=await res.json();
- desc='公開榜前 100 名，暱稱與成績會公開';
- }catch{
- if(rev===revision603){state.textContent=entry?'上傳未確認，請重試':'連線失敗，請重試';$('sync603').textContent='重試'}
- return
- }
- }else{
- try{local603=JSON.parse(localStorage.getItem('leaders603')||'[]')}catch{}
- if(entry&&!local603.some(r=>r.id===entry.id))local603=[...local603,entry].sort((a,b)=>b.ms-a.ms).slice(0,100);
- rows=local603;desc='本機榜前 100 名，僅限此瀏覽器';
- try{localStorage.setItem('leaders603',JSON.stringify(rows))}catch{desc='暫存榜，關閉頁面後清除'}
- }
- if(rev!==revision603)return;
- $('sync603').textContent='更新排名';
- const rank=rows.findIndex(r=>r.id===score603?.id)+1;
- state.textContent=desc+(score603?(rank?'　你是第 '+rank+' 名':'　未進前 100 名'):rows.length?'':'　尚無成績');
- const body=$('rows603');body.replaceChildren();
- rows.forEach((r,i)=>{
- const tr=body.insertRow();if(rank===i+1)tr.className='mine';
- for(const value of [i+1,r.name,time603(r.ms),r.fine.toLocaleString(),r.crashes??"—"])tr.insertCell().textContent=value
- });
- body.parentElement.parentElement.scrollTop=Math.max(0,(rank-3)*29)
 }
 function results603(q){
  $('credit606').hidden=false;clear604();
@@ -2333,26 +2291,21 @@ function results603(q){
  $('title603').textContent=(rider603||'試騎')+'・打卡成功';
  const penalty=100*Math.floor(Math.max(0,q.elapsed-q.limit)/60);
  $('summary603').style.whiteSpace='pre-line';$('summary603').textContent='剩餘時間 '+time603(ms)+'　事故次數 '+count+'　交通罰款 NT$ '+fines592.toLocaleString()+'\n遲到罰款 NT$ '+penalty.toLocaleString()+'　總損失金額 NT$ '+(fines592+penalty).toLocaleString();
- $('entry603').hidden=true;$('board603').hidden=false;$('start').textContent='下一位玩家 →';
- score603=q.ranked?{id:crypto.randomUUID(),name:rider603,ms,fine:fines592,crashes:count}:null;
- if(!score603)$('summary603').textContent+='（試騎不列入排名）';
- board603(score603);$('cover').scrollTop=0
+ $('entry603').hidden=true;$('start').textContent='再玩一次 →';
+$('cover').scrollTop=0
 }
 function begin603(){
  if(paused){start();return}
  if(commute600?.done){
- $('credit606').hidden=true;score603=null;rider603='';station530();$('title603').textContent='今天能準時打卡嗎？';$('summary603').textContent='';
- $('entry603').hidden=false;$('name603').value='';$('start').textContent='開始騎乘 →';board603();$('name603').focus();return
+ $('credit606').hidden=true;rider603='';station530();$('title603').textContent='今天能準時打卡嗎？';$('summary603').textContent='';
+ $('entry603').hidden=false;$('name603').value='';$('start').textContent='開始騎乘 →';$('name603').focus();return
  }
  const el=$('name603'),name=el.value.trim();
  el.setCustomValidity(!name||/\p{C}/u.test(name)?'請輸入有效暱稱':'');
  if(!el.reportValidity())return;
- rider603=name;commute600.ranked=true;start()
+ rider603=name;start()
 }
 $('name603').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)begin603()};
-$('sync603').onclick=()=>board603(score603);
-board603();
-
 function target600(){
  const [dx,dz]=vectors[heading],a=commute600.x-grid[0]*150,b=commute600.z-grid[1]*150;
  const X=a*dz-b*dx,Z=75+a*dx+b*dz;
@@ -4314,27 +4267,71 @@ function turnBox(j,d,cross=false){
  for(let u of [inner,outer-w])stripe(u,u+w,front,back);
  for(let v of [front,back-w])stripe(inner,outer,v,v+w);
 }
-function updateQueues(){
+// Coordinates u and v follow the incoming lane and its left normal.
+// The final quarter-circle ends at the exact centre of the painted slot.
+function approach621(o,j,d,k,side,accident=false){
+ const [X,Z]=corner561(j,d,side).slot(k);
+ const u=side?(j-o.z)*d:o.x*d,v=side?o.x*d:(o.z-j)*d;
+ const end=side?(j-Z)*d:X*d,base=side?X*d:(Z-j)*d;
+ const radius=.83;
+ o.route621={j,d,k,side,u,v,start:Math.max(u,-12),end,base,radius,accident};
+ o.mode='arrive621';o.j=j;o.curve=null;o.queue555=null;o.nextMove=Infinity;
+ setTurn(o,-1)
+}
+function rideIn621(o,dt,all){
+ const r=o.route621,{j,d,k,side,end,base,radius,start}=r;
+ const angle=side?(d>0?Math.PI:0):d*Math.PI/2;
+ const bend=end-radius,finish=bend+radius*Math.PI/2;
+ const signal=light(j)[side?0:2];
+ const hold=r.u< -16.5&&signal!=='green';
+ const remaining=(hold?-16.5:finish)-r.u;
+ const speed=Math.min(o.s+dt*4,10,Math.sqrt(9*Math.max(0,remaining)),r.u>bend-2?2.2:10);
+ const u=Math.min(hold?-16.51:finish,r.u+Math.max(.22,speed)*dt);
+ if(hold&&u<=r.u){o.s=0;return}
+ const a=Math.max(0,(u-bend)/radius),f=cl((u-start)/(bend-start),0,1);
+ const U=Math.min(u,bend)+radius*Math.sin(a);
+ const V=r.v+(base-radius-r.v)*smooth(f)+radius*(1-Math.cos(a));
+ const yaw=angle-(a||Math.atan((base-radius-r.v)*6*f*(1-f)/(bend-start)));
+ const next={x:d*(side?V:U),z:j+d*(side?-U:V),yaw,w:o.w,l:o.l};
+ if(all.some(b=>b!==o&&Math.abs(b.x-next.x)<7&&overlap(next,b))||
+ (!dead&&overlap(next,{x,z:z+3.4,w:.74,l:1.85,yaw:steer}))){
+ o.s=0;o.brake546=true;return
+ }
+ Object.assign(o,next);r.u=u;o.s=speed;o.brake546=speed<4;
+ if(u<finish)return;
+ o.route621=null;o.nextMove=t+6;o.d=d;o.s=0;o.cross=side;o.yaw=side?d*Math.PI/2:d>0?0:Math.PI;
+ setTurn(o,0);
+ if(side)Object.assign(o,{waiting533:true,order533:k,plan533:'straight',mode:'',release533:null});
+ else{
+ Object.assign(o,{turnJ:j,queueIndex:k,mode:'turnWait'});
+ if(r.accident&&light(j)[2]==='green')startQueueCrash(j,d)
+ }
+}
+function updateQueues(demo=false){
  if(lineup||showcase||wave||dead)return;
  for(let [j] of queues)if(Math.abs(j-z)>350)queues.delete(j);
  for(let j=75+150*block(z);j<z+185;j+=150){
-  const lightNow=light(j)[0],cycle=Math.floor(phaseAt(j)/cycle581);
-  if(lightNow!=='red'||queues.get(j)===cycle)continue;
+  const lamp=light(j),cycle=Math.floor(phaseAt(j)/cycle581);
+  if(lamp[2]!=='green'||queues.get(j)===cycle||j<z)continue;
   queues.set(j,cycle);
   for(let d of [1,-1]){
-   const n=Math.floor(R()*6);
+   const n=demo?(d===1?4:0):Math.floor(R()*6);
    for(let k=0;k<n;k++){
-    let o=car(...corner561(j,d,false).slot(k),11,d);
-    if(!free(o)||Math.hypot(o.x-x,o.z-z-3.4)<1.5)continue;
-    o.s=0;o.turnJ=j;o.queueIndex=k;o.mode='turnWait';traffic580(o)
+    const from=(demo?33:Math.min(81,Math.max(48,j-z+12)))+k*9;
+    if(lamp[4]<from/10+3.4)break;
+    const o=car(-d*from,j-d*8.55,11,d);
+    Object.assign(o,{cross:true,yaw:d*Math.PI/2,s:10,styleRide:'normal'});
+    if(!free(o,.6))continue;
+    if(!demo&&R()<.05)uniform593(o);
+    approach621(o,j,d,k,false,!demo&&k===n-1&&R()<.05);cars.push(o)
    }
-   if(n&&R()<.05)startQueueCrash(j,d)
   }
  }
 }
 function queueTrial(){
- fresh();x=4.55;z=52.5;v=0;t=launch617-8;spawn=-18;world();cars=[];queues.clear();updateQueues();
- $('info').textContent='紅燈待轉　'+cars.filter(o=>o.turnJ===75&&o.d===1).length+' 台｜綠燈起步，點「待轉區」重新抽選';draw()
+ fresh();x=5.5;z=52.5;v=0;t=launch617-15;spawn=-30;world();cars=[];queues.clear();updateQueues(true);
+ cycles605.set(75,{key:Math.floor(phaseAt(75)/cycle581),next:t+30});
+ $('info').textContent='橫向綠燈時從左側騎入待轉區，前方轉綠後依序出發';frame=0;draw()
 }
 function asphaltTrial(){
  fresh();x=4.5;z=93;v=0;world();cars=[];spawn=-20;scars.set(0,[]);
@@ -7092,7 +7089,15 @@ function crossFlow(dt){
  for(let j=75+150*Math.ceil((z-85)/150);j<z+165;j+=150){
  let q=light(j)[3];
  if(q<green581){let unit=lanes.get(block(j)),cycle=Math.floor(phaseAt(j)/cycle581);
- if(unit&&unit.queue533!==cycle){unit.queue533=cycle;for(let d of [-1,1])sideQueue533(j,d,Math.floor(R()*6))}}
+ if(unit&&unit.queue533!==cycle){unit.queue533=cycle;unit.turn621=[0,0]}
+ // For the perpendicular boxes, use scooters already arriving on the main road.
+ if(unit?.turn621&&green581-q>6)for(const o of cars){
+ if(o.k!==11||o.cross||o.p||o.cycle||o.alley||o.right||o.wreck||o.mode||o.curve||o.queue555||o.s<3||o===chase593?.o||o.slow580||o.rear||o.swap||o.demo)continue;
+ const d=-o.d,u=d*(j-o.z),idx=d>0?1:0;
+ if(u< -14||u> -12||o.x*o.d<6||o.tried621===j||unit.turn621[idx]>=5)continue;
+ o.tried621=j;
+ if(R()<.42)approach621(o,j,d,unit.turn621[idx]++,true)
+ }}
  if(q<green581||q>cycle581-4)continue;
  let cycle=Math.floor(phaseAt(j)/cycle581),f=flowClock.get(j);
  if(!f||f.cycle!==cycle){f={cycle,next:t,density:pick([1,2,3])};flowClock.set(j,f)}
@@ -7353,7 +7358,7 @@ function unique596(){
 function priority557(list){
  const groups=new Map(),wait=new Map();
  for(const o of list){
-  if(o.wreck||o.p||o.swap||o.alley||o.rage||o.rear||o.struck||o.impactBike||o.queueTarget||o.right||o.arc533||o.waiting533||['busStop','taxiStop','turnWait'].includes(o.mode)||Math.abs(o.z-z)>650)continue;
+  if(o.route621||o.wreck||o.p||o.swap||o.alley||o.rage||o.rear||o.struck||o.impactBike||o.queueTarget||o.right||o.arc533||o.waiting533||['busStop','taxiStop','turnWait'].includes(o.mode)||Math.abs(o.z-z)>650)continue;
   const c=!!o.cross,d=o.d,key=c?o.j+'x'+d:'z'+d;
   const f=d*(c?o.x:o.z),side=d*(c?o.j-o.z:o.x);
   let goal=side;
@@ -7425,6 +7430,7 @@ if(showcase&&Object.values(keys).some(Boolean)){showcase=null;spawn=0;$('info').
  }
  for(let o of cars)restart596(o,all,dt);const priority=priority557(cars);
  for(let o of cars){
+ if(o.route621&&!o.wreck&&!o.struck&&!o.impactBike&&o!==chase593?.o){rideIn621(o,dt,cells615.get(Math.floor(o.z/32))||all);continue}
  const stalled606=o.s<.05||Math.hypot(o.x-o.prevX606,o.z-o.prevZ606)<dt*.06;
  o.prevX606=o.x;o.prevZ606=o.z;
  o.stall557=stalled606?(o.stall557||0)+dt:0;
@@ -7527,7 +7533,7 @@ function pauseRide(){clear604();
   if(!run||dead)return;
   run=false;paused=true;keys={};saveBest();
   $('pause').disabled=true;
-  $('title603').textContent='Ride in peace';$('entry603').hidden=$('board603').hidden=true;$('summary603').textContent='';$('start').innerHTML='已暫停<br><small>繼續騎乘</small>';
+  $('title603').textContent='Ride in peace';$('entry603').hidden=true;$('summary603').textContent='';$('start').innerHTML='已暫停<br><small>繼續騎乘</small>';
   $('cover').style.display='grid';
 }
 $('pause').onclick=pauseRide;
@@ -7778,6 +7784,7 @@ test('停等區巡警',()=>stop602(false));test('待轉區巡警',()=>stop602(tr
 for(const [k,n] of Object.entries({door:'撞開車門',class:'老師帶隊',foot:'吹哨支援',sign:'測速警告',walk:'橫向行人'}))test(n,()=>demo605(k));
 for(const [key,name] of Object.entries({kids:'幼稚園過街',flow:'並排繞行',brake:'橫向煞停',impact:'橫向側撞',smoke:'抽菸動作'}))test(name,()=>scene606(key));
 function previewLink(){
+ if(location.hash==='#turn'){queueTrial();return}
  if(location.hash==='#walkers'){
  red562();cars=[];z=54;walk605=[];cycles605.set(75,{key:Math.floor(phaseAt(75)/cycle581),next:t+15});
  for(let i=0;i<5;i++){let d=i%2?-1:1;const p=pedestrian(1+i*1.6,61+i%2,1,[4,5,2,6,3][i]);Object.assign(p,{across605:true,dir:d,mode:'walk',speed:1.3});walk605.push(p)}
@@ -7824,3 +7831,4 @@ function loop(){
 }
 requestAnimationFrame(loop);
 </script></html>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b6f5504ed08f01',t:'MTc5NzUyMTMxMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b6f5504ed08f01',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
