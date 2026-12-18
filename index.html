@@ -995,17 +995,43 @@ function dim620(c){
  const color=/^[a-f0-9]{6}$/i.test(hex)?'#'+hex.replace(/../g,h=>Math.round(parseInt(h,16)*.89).toString(16).padStart(2,'0')):c;
  shades620.set(c,color);return color
 }
+// One stride, contact through toe-off, heel recovery and forward reach.
+const poses627=[
+ [0,13,14,0,0],[.15,9,0,0,0],[.31,0,-14,4,.46],
+ [.43,-6,-26,16,.9],[.56,3,-19,26,1.06],[.72,18,0,19,.56],
+ [.87,21,17,11,.08],[1,13,14,0,0]
+];
+function leg627(u){
+ let k=1;while(u>poses627[k][0])k++;
+ const a=poses627[k-1],b=poses627[k],v=(u-a[0])/(b[0]-a[0]);
+ return [1,2,3,4].map(i=>a[i]+v*(b[i]-a[i]))
+}
+function grip627(x,y,c){
+ rect(x-4.5,y-4,9,8,'#392b39');rect(x-3.5,y-3.5,7.5,6.5,c);
+ rect(x-2.5,y-3,5,1.5,'#ffdcaa');rect(x-4,y,5,1.5,'#a6614e');
+ rect(x-4,y-1.5,4,2,c)
+}
 function profile610(p,X,Y,s){
  const kid=p.age===0&&!p.teacher,dir=p.across605?p.dir:1,run=p.crossRate===2;
- const stride=p.teacher?.81:kid&&p.school?.54+.034*(p.index612%6):kid?.73:run?1.92:1.29;
+ const stride=run?(kid?1.18:1.68):p.teacher?.81:kid&&p.school?.54+.034*(p.index612%6):kid?.73:1.29;
  const phase=((p.x*dir/stride+(p.phase||0)/6.28)%1+1)%1;
- const bob=(run?3.25:p.teacher?.65:1.5)*Math.cos(phase*4*Math.PI),hip=(kid&&p.school?-37:kid?-34:-48)+bob,shoulder=(kid&&p.school?-60:kid?-62:-74)+bob;
+ const bob=run?3.5*Math.cos((phase-.15)*4*Math.PI)-1.5:(p.teacher?.65:1.5)*Math.cos(phase*4*Math.PI),hip=(kid&&p.school?-37:kid?-34:-48)+bob,shoulder=(kid&&p.school?-60:kid?-62:-74)+bob;
  const skin=p.skin||'#efb68d',ink='#252238',cloth=p.shirt||'#576589',hair=p.hair||ink;
  g.save();g.translate(X,Y);g.scale(s*view.d*dir,s);ell(0,0,16,3,'#22243f44');
  sprite558(.72,()=>{
  function limb(i){
  const tone=c=>i<0?dim620(c):c;
  const u=(phase+(i===1?0:.5))%1,r=Math.max(0,(u-.5)*2),lift=Math.sin(Math.PI*r)*(run?13:p.teacher?4:kid?7:9);
+ if(run){
+ const [kx,fx,up,pitch]=leg627(u),size=kid?.7:1;
+ const joint=[kx*size,hip+(20-Math.max(0,kx-9)*.88)*size],heel=[fx*size,-6-up*size];
+ const base=tone(kid||p.skirt?skin:p.pants||'#31425b');
+ line([[0,hip],joint,heel],base,kid?8:8.5);
+ if(kid)line([[0,hip],joint],tone(p.pants||'#c7b8a4'),10);
+ if(kid||p.skirt)line([[heel[0]*.7+joint[0]*.3,heel[1]*.7+joint[1]*.3],heel],tone('#f7f3ea'),7);
+ g.save();g.translate(...heel);g.rotate(pitch);
+ line([[-2,1],[7,1]],tone('#344155'),7);rect(-4,3,14,2.5,tone('#f5f2e9'));g.restore();return
+ }
  const foot=(u<.5?.25-u:-.25+.5*smooth(r))*stride*100/p.h;
  const knee=foot*.48+lift*.94+(run?6:2),ankle=-5-lift;
  if(kid&&p.school){
@@ -1027,6 +1053,13 @@ function profile610(p,X,Y,s){
  line([[0,shoulder],[dx*.76,shoulder+12]],tone(cloth),8);
  ell(...hand,3.6,3.6,tone(skin));rect(dx-2,hand[1]-1,4,2,'#f5aa25');return
  }
+ if(run&&!p.phone&&(!p.school||!kid||i===((p.index612%2===0)===(view.d>0)?1:-1))){
+ const swing=-i*Math.cos((phase+.12)*Math.PI*2);
+ const elbow=[-8+swing*12,shoulder+15-Math.abs(swing)*2];
+ const hand=[6+swing*20,hip-8-swing*4];
+ line([[0,shoulder],elbow,hand],tone(skin),6.5);
+ line([[0,shoulder],elbow],tone(cloth),9);grip627(...hand,tone(skin));return
+ }
  if(p.school&&kid){
  const near=(p.index612%2===0)===(view.d>0),free=i===(near?1:-1);
  const a=t*(1.51+.074*p.index612)+p.phase*2;
@@ -1039,10 +1072,6 @@ function profile610(p,X,Y,s){
  return
  }
  const swing=-i*Math.cos(phase*2*Math.PI),hold=p.phone||kid;
- if(run&&!p.phone){
- const elbow=[swing*14-4,shoulder+12],hand=[swing*17+9,shoulder+6-swing*9];
- line([[0,shoulder],elbow,hand],tone(skin),6);line([[0,shoulder],elbow],tone(cloth),9);ell(...hand,3.8,4,tone(skin));return
- }
  const elbow=[hold?3:swing*9-2,shoulder+15],hand=hold?[17,shoulder+(kid?6:-2)]:[swing*16+4,shoulder+27-6*Math.abs(swing)];
  line([[0,shoulder],elbow,hand],tone(skin),6);
  line([[0,shoulder],elbow],tone(cloth),9);
@@ -1159,13 +1188,14 @@ function helm558(x,y,c,front,kind){
 function pose558(p,X,Y,s,front){
  let {age,f,hair,skin,shirt,pants,accent}=p,kid=age===0,old=age===3;
  const laughing=p.mode==='watch',running=p.mode==='return'||p.crossRate===2,walking=!p.still&&(p.mode==='boarding'||p.mode==='leaving'||p.phone||p.mode==='walk'||running||p.mode==='run'),phase=t*(running?(p.crossRate===2?2:1.85):1)*[8.6,6.9,6,4.5][age]+p.phase,stride=walking?Math.sin(phase):0;
- const bob=p.load612?-37*p.bend612-5*p.throw612:laughing?2.2*Math.sin(t*16+p.i):walking?Math.abs(stride)*(kid?2.3:1.3):0,hip=(p.school&&!p.teacher?-37:kid?-43:-49)-bob,shoulder=(kid&&p.school?-62:kid?-72:-78)-bob;
+ const dash627=running&&!p.phone&&!p.rush624&&!p.spread624&&!p.jump626;
+ const bob=dash627?1.5-3.5*Math.cos(phase*2):p.load612?-37*p.bend612-5*p.throw612:laughing?2.2*Math.sin(t*16+p.i):walking?Math.abs(stride)*(kid?2.3:1.3):0,hip=(p.school&&!p.teacher?-37:kid?-43:-49)-bob,shoulder=(kid&&p.school?-62:kid?-72:-78)-bob;
  const ink='#202b39',white='#fff7e7',box=(x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
  g.save();g.translate(X,Y);g.scale(s*p.wide*(laughing&&p.x>x?-1:1),s);
  
  for(let i of [-1,1]){
  const off=p.stepOff612||0,arc613=Math.sin(off*Math.PI),cross613=i===p.leg613;
- const step=stride*i,lift=Math.max(0,step)*(old?3:6)+off*13+(cross613?24*arc613:0),foot=i*(5+25*(p.spread624||0))+off*i*5+(cross613?i*9*arc613:0)+step*(p.phone?8:1.7)+(p.stomp&&i===1?(x>p.x?25:-25):0),ankle=-4-lift-(p.stomp&&i===1?Math.abs(Math.sin(t*7))*23:0),knee=ankle*.5+hip*.5;
+ const step=stride*i,lift=dash627?Math.max(0,step*19+5):Math.max(0,step)*(old?3:6)+off*13+(cross613?24*arc613:0),foot=i*(5+25*(p.spread624||0))+off*i*5+(cross613?i*9*arc613:0)+step*(p.phone?8:1.7)+(p.stomp&&i===1?(x>p.x?25:-25):0),ankle=-4-lift-(p.stomp&&i===1?Math.abs(Math.sin(t*7))*23:0),knee=ankle*.5+hip*.5-(dash627?Math.max(0,-step)*8:0);
  line([[i*4,hip],[i*(5+12*(p.spread624||0))+step*2,knee],[foot,ankle]],kid||p.skirt?skin:pants,7);
  if(!kid&&!p.skirt){
  line([[i*4-2,hip+5],[i*(5+12*(p.spread624||0))+step*2-2,knee],[foot-2,ankle]],'#fcf5df35',2);
@@ -1213,11 +1243,16 @@ function pose558(p,X,Y,s,front){
  }
  if(p.writing612){elbow=[i*15,15];hand=[i*6,13]}
  if(p.push562){hand=[i*12,-shoulder-96/p.h];elbow=[i*14,15]}
+ const pump627=dash627&&!p.holding&&!p.child&&!p.dog&&!p.cane&&!p.push562&&(!p.school||i!== (p.teacher?(p.lead610?-1:1)*view.d*p.dir:(p.index612%2?-1:1)*view.d*p.d));
+ if(pump627){
+ const swing=i*Math.sin(phase);
+ elbow=[i*(w+6),15+swing*3];hand=[i*(w+4+swing*3),len-9+swing*7]
+ }
  if(p.jump626!=null){
  const r=p.jump626;
  hand=[i*(13+11*r),26-52*r];elbow=[i*(13+9*r),14-23*r]
  }else if(p.spread624){const u=p.spread624;hand=[i*(13+30*u),26-23*u];elbow=[i*(13+14*u),14-10*u]}
- line([[i*w,4],elbow,hand],skin,4.6);line(p.office598&&!f?[[i*w,4],elbow,hand]:[[i*w,4],elbow],shirt,6.6);ell(...hand,2.6,3,skin)
+ line([[i*w,4],elbow,hand],skin,4.6);line(p.office598&&!f?[[i*w,4],elbow,hand]:[[i*w,4],elbow],shirt,6.6);if(pump627)grip627(...hand,skin);else ell(...hand,2.6,3,skin)
  }
  box(-w,0,w*2,len+1,3,shirt);rect(-w,len-3,w*2,3,'#10243524');
  const shade='#241a4154',shine='#fff4c050';
@@ -2284,15 +2319,12 @@ function dust625(){
  function fist(i){
  const u=(age*2.6+i*.25)%1,w=Math.sin(Math.PI*u);
  const angle=i*1.57+Math.floor(age*2.6+i*.25)*2.39;
- g.save();g.rotate(angle);g.translate(102+65*w,0);g.scale(w,w);
+ g.save();g.rotate(angle);g.translate(96+57*w,0);g.scale(w*1.12,w*1.12);
  g.lineJoin='round';g.strokeStyle=ink;g.lineWidth=3;
  function part(a,b,c,d,r,col){
  g.beginPath();g.roundRect(a,b,c,d,r);g.fillStyle=col;g.fill();g.stroke()
  }
  const skin=i%2?'#f3b388':'#ffd09e',shade=i%2?'#bb6f54':'#ce855d';
- part(-80,-12,78,24,7,shade);rect(-65,-9,53,13,skin);
- part(-63,-15,30,30,4,['#457175','#a94740','#324563','#566144'][i]);
- rect(-60,-12,24,6,'#ffffff45');
  part(-21,-21,35,43,8,shade);
  rect(-17,-16,22,27,skin);
  for(let k=0;k<4;k++){
@@ -8192,4 +8224,3 @@ function loop(){
 }
 requestAnimationFrame(loop);
 </script></html>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b744fb2f2a0ff1',t:'MTc5NzUyNDU3Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b744fb2f2a0ff1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
