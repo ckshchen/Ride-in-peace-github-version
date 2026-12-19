@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ride in peace · V51.46</title><style>body{margin:0;background:#152b39;color:white;font:16px sans-serif}main{max-width:1100px;margin:auto}button{background:#29495d;color:white;border:1px solid #819aa9;border-radius:7px;padding:10px;cursor:pointer;touch-action:none}canvas{width:100%;display:block}#cover{position:absolute;inset:0;display:grid;place-items:center;background:#18394b99}
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ride in peace · V51.47</title><style>body{margin:0;background:#152b39;color:white;font:16px sans-serif}main{max-width:1100px;margin:auto}button{background:#29495d;color:white;border:1px solid #819aa9;border-radius:7px;padding:10px;cursor:pointer;touch-action:none}canvas{width:100%;display:block}#cover{position:absolute;inset:0;display:grid;place-items:center;background:#18394b99}
 body{font-family:system-ui,sans-serif;background:#0b202b}
 #road:focus{outline:none}
 #trip{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#132f3f;font-size:14px;font-variant-numeric:tabular-nums}
@@ -56,7 +56,7 @@ button:active{transform:translateY(1px)}
 #cover:has(#credit606:not([hidden])) :is(#mode614,#hint604){display:none!important}
 #cover:has(#credit606:not([hidden])) #summary603{line-height:2;font-variant-numeric:tabular-nums}
 </style><main><div id="turns"><span id="nav549"></span><small>A 左轉 · D 右轉 · R 倒車時可按 A／D 轉向</small></div><section id="trip"><strong id="distance"></strong><div id="track"><div id="fill"></div></div><span id="goal"></span><span id="record"></span><button id="pause" disabled>暫停</button></section><div id="stage604" style="position:relative"><canvas id="road" width="960" height="600" tabindex="0"></canvas><div id="cover"><div id="panel603">
-<small style="color:#75f1c7;letter-spacing:3px">RIDE IN PEACE　/　通勤挑戰 · V51.46</small>
+<small style="color:#75f1c7;letter-spacing:3px">RIDE IN PEACE　/　通勤挑戰 · V51.47</small>
 <h2 id="title603">今天能準時打卡嗎？</h2><div id="mode614" role="group" aria-label="操作模式">
 <button type="button" data-mode="auto">自動偵測</button>
 <button type="button" data-mode="desktop">電腦模式</button>
@@ -2215,6 +2215,28 @@ function blockLife616(i,j){
  p.mode='stand';people.push(p)
  }
 }
+// At the curb decide once per red cycle. Running is a separate per-person roll.
+function lastFive647(p,step,random=R){
+ const u=p.x*p.dir;
+ if(u>=12)return true;
+ const j=75+Math.round((p.z-75)/150)*150;
+ const lamp=light(j),cycle=Math.floor(phaseAt(j)/cycle581);
+ if(u<=-12){
+  if(u+step<=-12&&!p.wait647)return true;
+  if(lamp[0]!=='red'||lamp[1]<=5&&p.entry647!==cycle&&random()>=.20){
+   p.wait647=true;p.entry647=cycle;p.still=true;return false
+  }
+  if(p.wait647&&lamp[1]<=5&&p.entry647===cycle)return false;
+  p.wait647=false;p.still=false;p.entry647=cycle
+ }
+ if(!p.school&&lamp[0]==='red'&&lamp[1]<=5&&p.roll647!==cycle){
+  p.roll647=cycle;
+  if(random()<(p.age===3?.20:.95)&&!p.sprint624){
+   p.sprint624=true;p.run625=t-step/Math.max(.01,p.speed||p.pace);p.fast647=true
+  }
+ }
+ return true
+}
 function walks605(dt){
  if(commute600&&!duo616.done&&target600().distance<=commute600.initial*duo616.threshold&&near(z+35)>30)brothers616(clearWalk618(z+35));
 
@@ -2239,6 +2261,7 @@ function walks605(dt){
  }
  }
  for(const p of walk605)if(!p.rush624){
+ if(!lastFive647(p,p.speed*dt))continue;
  p.x+=p.dir*p.speed*(p.sprint624?2*cl(t-p.run625,0,dt):dt);
  if(p.x*p.dir>12)p.sprint624=false
  }
@@ -2247,7 +2270,9 @@ function walks605(dt){
  const leader=group[0];if(leader.dodge636){for(const p of group)advance636(p,dt);continue}if(leader.rush624){if(leader.cry>t&&leader.sound<t){tone605(900,490,.52);leader.sound=t+.68}continue}
  if(!leader.across605&&leader.sprint624&&group.every(p=>near(p.z)>=9))for(const p of group)p.sprint624=false;
  const delta=leader.dir*leader.speed*(leader.sprint624?2*cl(t-leader.run625,0,dt):dt);
- if(leader.across605){for(const p of group){
+ if(leader.across605){
+ if(!lastFive647(leader,Math.abs(delta))){for(const p of group)p.still=true;continue}
+ for(const p of group){p.still=false;
  const wiggle=p.teacher||p.sprint624?0:.077*Math.sin(t*(1.8+.065*p.index612)+p.phase);
  p.x+=delta+wiggle-(p.wiggle612||0);p.wiggle612=wiggle
  }}else if(near(leader.z)>9&&near(leader.z+delta)<=9&&light(75+150*Math.round((leader.z-75)/150))[0]!=='green'){for(const p of group)p.still=true;continue}
@@ -5434,7 +5459,15 @@ function crossingRate(p,red){
 }
 function advancePhone(p){
  
- // The cross street turns red at p.start. Keep the original median timing.
+ if(p.signal647&&p.arrivedAt==null&&t>=p.start-5){
+  if(p.prev647==null){p.prev647=p.start-5;p.x=1.5-5*p.pace}
+  const dt=Math.max(0,t-p.prev647);p.prev647=t;
+  lastFive647(p,p.pace*dt);
+  const rate=p.fast647?2:1;
+  p.x+=p.pace*dt*rate;
+  if(p.x>=12){p.arrivedAt=t-(p.x-12)/(p.pace*rate);p.sprint624=false;p.crossRate=null;p.x=12+p.pace*(t-p.arrivedAt)}
+  return
+ }
  if(p.arrivedAt!=null){p.x=12+p.pace*(t-p.arrivedAt);return}
  let elapsed=t-p.start,rate=crossingRate(p,elapsed>=0);
  p.x=1.5+p.pace*elapsed*rate;
@@ -8336,7 +8369,7 @@ function phoneCross(force=false){
  phoneRolls.set(j,cycle);
  if(!(force&&j===75)&&(light(j)[2]!=='green'||R()>=.10))continue;
  let p=pedestrian(0,j-(layout561.zebra+layout561.zebraEnd)/2,1,pick([4,5]));
- Object.assign(p,{phone:true,mode:'phone',dir:1,bag:false,start:t+cycle581-q,pace:.735,shirt:'#dc681f'});
+ Object.assign(p,{phone:true,mode:'phone',dir:1,bag:false,start:t+cycle581-q,signal647:true,pace:.735,shirt:'#dc681f'});
  phoneWalkers.push(phone595(p))
  }
  for(let p of phoneWalkers)advancePhone(p);
@@ -8994,6 +9027,15 @@ function rearPanel641(o,a,h,f){
 }
 
 function previewLink(){
+ if(location.hash==='#last5'){
+ sevenRide();people=[];cars=[];park=[];bikes=[];spawn=-200;x=5;z=49;t=110;v=0;
+ cycles605.set(75,{key:0,next:150});phoneRolls.set(75,0);
+ for(const [a,id,dir] of [[-1,4,1],[3,5,1],[8,6,-1],[14,4,-1],[15,5,-1]]){
+ const p=pedestrian(a,61.2+(id%3)*.55,dir,id);Object.assign(p,{dir,across605:true,mode:'walk'});walk605.push(p)}
+ crossClass606(75,-1);for(const p of school605[0])p.x-=4;
+ $('info').textContent='紅燈倒數｜觀察行人、長者與幼稚園隊伍';draw();return
+ }
+
  if(location.hash==='#ae645'){sevenRide();people=[];cars=[];x=5;z=96;steer=0;park.push(Object.assign(coupe582(car(x+2.5,z+6.5,0,1,false,true)),{yaw:-Math.PI/2,checked:true}));draw();return}
  if(location.hash==='#walk645'){sidewalk543(true);return}
  if(location.hash==='#alley645'){alleyRide(1);return}
@@ -9139,4 +9181,4 @@ function loop(){
 }
 requestAnimationFrame(loop);
 </script></html>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6c336b74af51285',t:'MTc5NzY0OTgyMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6c336b74af51285',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6c360425c0d8414',t:'MTc5NzY1MTUyMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6c360425c0d8414',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
